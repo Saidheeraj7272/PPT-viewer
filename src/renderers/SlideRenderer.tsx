@@ -31,7 +31,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
     height: `${basePxH}px`,
     transform: `scale(${scale})`,
     transformOrigin: 'top left',
-    overflow: 'hidden',
+    overflow: 'visible',
     background: '#FFFFFF',
     color: resolveColor({ type: 'scheme', value: 'tx1' }, colorScheme), // fix text color defaulting to white
     boxShadow: '0 4px 40px rgba(0, 0, 0, 0.2)',
@@ -49,6 +49,7 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
           element={element}
           colorScheme={colorScheme}
           fontScheme={fontScheme}
+          zIndex={index + 1}
         />
       ))}
     </div>

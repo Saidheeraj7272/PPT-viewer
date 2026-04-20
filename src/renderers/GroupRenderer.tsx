@@ -10,12 +10,14 @@ interface GroupRendererProps {
   element: GroupElement;
   colorScheme: ColorScheme;
   fontScheme: FontScheme;
+  zIndex?: number;
 }
 
 export const GroupRenderer: React.FC<GroupRendererProps> = ({
   element,
   colorScheme,
   fontScheme,
+  zIndex,
 }) => {
   const { transform } = element;
   const width = emuToPx(transform.cx);
@@ -36,6 +38,7 @@ export const GroupRenderer: React.FC<GroupRendererProps> = ({
     height: `${height}px`,
     transform: transforms.length > 0 ? transforms.join(' ') : undefined,
     pointerEvents: 'none',
+    zIndex,
   };
 
   const scaleX = transform.cx / (element.groupTransform.chExt.cx || 1);
@@ -62,6 +65,7 @@ export const GroupRenderer: React.FC<GroupRendererProps> = ({
             element={child}
             colorScheme={colorScheme}
             fontScheme={fontScheme}
+            zIndex={i + 1}
           />
         ))}
       </div>

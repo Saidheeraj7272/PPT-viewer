@@ -13,12 +13,14 @@ interface ElementRendererProps {
   element: SlideElement;
   colorScheme: ColorScheme;
   fontScheme: FontScheme;
+  zIndex?: number;
 }
 
 export const ElementRenderer: React.FC<ElementRendererProps> = ({
   element,
   colorScheme,
   fontScheme,
+  zIndex,
 }) => {
   switch (element.type) {
     case 'shape':
@@ -27,11 +29,12 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({
           element={element}
           colorScheme={colorScheme}
           fontScheme={fontScheme}
+          zIndex={zIndex}
         />
       );
 
     case 'image':
-      return <ImageRenderer element={element} />;
+      return <ImageRenderer element={element} zIndex={zIndex} />;
 
     case 'table':
       return (
@@ -39,6 +42,7 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({
           element={element}
           colorScheme={colorScheme}
           fontScheme={fontScheme}
+          zIndex={zIndex}
         />
       );
 
@@ -48,6 +52,7 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({
           element={element}
           colorScheme={colorScheme}
           fontScheme={fontScheme}
+          zIndex={zIndex}
         />
       );
 
@@ -56,6 +61,7 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({
         <ConnectorRenderer
           element={element}
           colorScheme={colorScheme}
+          zIndex={zIndex}
         />
       );
 

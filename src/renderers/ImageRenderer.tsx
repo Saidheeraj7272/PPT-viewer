@@ -3,12 +3,14 @@
 import React from 'react';
 import type { ImageElement } from '../types/elements';
 import { emuToPx, angleToDeg } from '../utils/unitConverter';
+import { getGeometryStyles } from '../utils/geometryResolver';
 
 interface ImageRendererProps {
   element: ImageElement;
+  zIndex?: number;
 }
 
-export const ImageRenderer: React.FC<ImageRendererProps> = ({ element }) => {
+export const ImageRenderer: React.FC<ImageRendererProps> = ({ element, zIndex }) => {
   const { transform, imageData, srcRect } = element;
   const width = emuToPx(transform.cx);
   const height = emuToPx(transform.cy);
@@ -28,7 +30,12 @@ export const ImageRenderer: React.FC<ImageRendererProps> = ({ element }) => {
     height: `${height}px`,
     transform: transforms.length > 0 ? transforms.join(' ') : undefined,
     overflow: 'hidden',
+    zIndex,
   };
+
+  if (element.geometry) {
+    Object.assign(containerStyle, getGeometryStyles(element.geometry, width, height));
+  }
 
   if (!imageData) {
     // Placeholder for missing image

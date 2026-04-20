@@ -65,7 +65,7 @@ export function thousandthToPercent(val: number): number {
  */
 export function lineSpacingToCss(type: 'percentage' | 'points', value: number): string {
   if (type === 'percentage') {
-    return `${(value / 100000) * 1.2}`; // normalize: 100% = 1.2 line-height
+    return `${value / 100000}`; // 100% = 1.0 line-height
   }
   return `${hundredthPtToPx(value)}px`;
 }

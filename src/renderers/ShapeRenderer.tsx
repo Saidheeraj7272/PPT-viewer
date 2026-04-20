@@ -13,12 +13,14 @@ interface ShapeRendererProps {
   element: ShapeElement;
   colorScheme: ColorScheme;
   fontScheme: FontScheme;
+  zIndex?: number;
 }
 
 export const ShapeRenderer: React.FC<ShapeRendererProps> = ({
   element,
   colorScheme,
   fontScheme,
+  zIndex,
 }) => {
   if (element.hidden) return null;
 
@@ -41,8 +43,9 @@ export const ShapeRenderer: React.FC<ShapeRendererProps> = ({
     width: `${width}px`,
     height: `${height}px`,
     transform: transforms.length > 0 ? transforms.join(' ') : undefined,
-    overflow: 'hidden',
+    overflow: 'visible',
     boxSizing: 'border-box',
+    zIndex,
   };
 
   // Apply fill

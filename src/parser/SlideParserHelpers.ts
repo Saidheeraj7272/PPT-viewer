@@ -74,12 +74,12 @@ export function parseTransform(spPr: XmlNode | null): Transform | null {
 export function parseTransformFromXfrm(xfrm: XmlNode): Transform | null {
   const off = getElement(xfrm, 'a:off') as XmlNode | null;
   const ext = getElement(xfrm, 'a:ext') as XmlNode | null;
-  if (!off || !ext) return null;
+  if (!off && !ext) return null;
   return {
-    x: getNumAttr(off, 'x', 0) || 0,
-    y: getNumAttr(off, 'y', 0) || 0,
-    cx: getNumAttr(ext, 'cx', 0) || 0,
-    cy: getNumAttr(ext, 'cy', 0) || 0,
+    x: off ? (getNumAttr(off, 'x', 0) ?? 0) : 0,
+    y: off ? (getNumAttr(off, 'y', 0) ?? 0) : 0,
+    cx: ext ? (getNumAttr(ext, 'cx', 0) ?? 0) : 0,
+    cy: ext ? (getNumAttr(ext, 'cy', 0) ?? 0) : 0,
     rot: getNumAttr(xfrm, 'rot'),
     flipH: getAttr(xfrm, 'flipH') === '1',
     flipV: getAttr(xfrm, 'flipV') === '1',
@@ -299,9 +299,9 @@ export function parseParagraphProperties(pPr: XmlNode): ParagraphProperties {
 
 export function parseSpacing(spacingNode: XmlNode): { type: 'percentage' | 'points'; value: number } | undefined {
   const spcPct = getElement(spacingNode, 'a:spcPct') as XmlNode | null;
-  if (spcPct) return { type: 'percentage', value: getNumAttr(spcPct, 'val', 100000) || 100000 };
+  if (spcPct) return { type: 'percentage', value: getNumAttr(spcPct, 'val', 100000) ?? 100000 };
   const spcPts = getElement(spacingNode, 'a:spcPts') as XmlNode | null;
-  if (spcPts) return { type: 'points', value: getNumAttr(spcPts, 'val', 0) || 0 };
+  if (spcPts) return { type: 'points', value: getNumAttr(spcPts, 'val', 0) ?? 0 };
   return undefined;
 }
 

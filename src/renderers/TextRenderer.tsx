@@ -5,7 +5,7 @@ import type { TextBody, TextParagraph, TextRun, RunProperties, ParagraphProperti
 import type { ColorScheme, FontScheme } from '../types/theme';
 import { resolveColor } from '../utils/colorResolver';
 import { resolveFont, getFontWeight, getFontStyle, getTextDecoration } from '../utils/fontResolver';
-import { hundredthPtToPx, emuToPx } from '../utils/unitConverter';
+import { hundredthPtToPx, emuToPx, lineSpacingToCss } from '../utils/unitConverter';
 
 interface TextRendererProps {
   textBody: TextBody;
@@ -84,6 +84,8 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
     whiteSpace: 'pre-wrap',
     wordWrap: 'break-word',
     minHeight: '1em',
+    flexShrink: 0,
+    textAlign: 'left',
   };
 
   if (properties) {
@@ -93,16 +95,12 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
       case 'r': style.textAlign = 'right'; break;
       case 'just':
       case 'dist': style.textAlign = 'justify'; break;
-      default: style.textAlign = 'left';
+      case 'l': style.textAlign = 'left'; break;
     }
 
     // Line spacing
     if (properties.lineSpacing) {
-      if (properties.lineSpacing.type === 'percentage') {
-        style.lineHeight = `${(properties.lineSpacing.value / 100000) * 1.2}`;
-      } else {
-        style.lineHeight = `${hundredthPtToPx(properties.lineSpacing.value)}px`;
-      }
+      style.lineHeight = lineSpacingToCss(properties.lineSpacing.type, properties.lineSpacing.value);
     }
 
     // Space before/after

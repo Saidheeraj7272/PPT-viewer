@@ -12,12 +12,14 @@ interface TableRendererProps {
   element: TableElement;
   colorScheme: ColorScheme;
   fontScheme: FontScheme;
+  zIndex?: number;
 }
 
 export const TableRenderer: React.FC<TableRendererProps> = ({
   element,
   colorScheme,
   fontScheme,
+  zIndex,
 }) => {
   const { transform, rows, colWidths } = element;
   const left = emuToPx(transform.x);
@@ -35,7 +37,8 @@ export const TableRenderer: React.FC<TableRendererProps> = ({
     width: `${width}px`,
     height: `${height}px`,
     transform: transforms.length > 0 ? transforms.join(' ') : undefined,
-    overflow: 'hidden',
+    overflow: 'visible',
+    zIndex,
   };
 
   if (element.fill) {
@@ -95,11 +98,24 @@ const TableCellRenderer: React.FC<TableCellRendererProps> = ({
   colorScheme,
   fontScheme,
 }) => {
+  const ptL = cell.marL != null ? emuToPx(cell.marL) : 9.6;
+  const ptR = cell.marR != null ? emuToPx(cell.marR) : 9.6;
+  const ptT = cell.marT != null ? emuToPx(cell.marT) : 4.8;
+  const ptB = cell.marB != null ? emuToPx(cell.marB) : 4.8;
+
   const style: React.CSSProperties = {
     verticalAlign: 'top',
     overflow: 'hidden',
-    padding: '4px 6px',
+    padding: `${ptT}px ${ptR}px ${ptB}px ${ptL}px`,
   };
+
+  const innerStyle: React.CSSProperties = { width: '100%', height: '100%' };
+  if (cell.vert === 'vert270' || cell.vert === 'eaVert') {
+    innerStyle.writingMode = 'vertical-rl';
+    innerStyle.transform = 'rotate(-180deg)';
+    innerStyle.display = 'flex';
+    innerStyle.alignItems = 'center';
+  }
 
   // Cell fill
   if (cell.fill) {
@@ -128,14 +144,16 @@ const TableCellRenderer: React.FC<TableCellRendererProps> = ({
       colSpan={cell.gridSpan || 1}
       rowSpan={cell.rowSpan || 1}
     >
-      {cell.textBody && (
-        <TextRenderer
-          textBody={cell.textBody}
-          colorScheme={colorScheme}
-          fontScheme={fontScheme}
-          defaultFontSize={1400}
-        />
-      )}
+      <div style={innerStyle}>
+        {cell.textBody && (
+          <TextRenderer
+            textBody={cell.textBody}
+            colorScheme={colorScheme}
+            fontScheme={fontScheme}
+            defaultFontSize={1400}
+          />
+        )}
+      </div>
     </td>
   );
 };

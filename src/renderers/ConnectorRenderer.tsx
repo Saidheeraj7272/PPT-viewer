@@ -10,11 +10,13 @@ import { resolveColor } from '../utils/colorResolver';
 interface ConnectorRendererProps {
   element: ConnectorElement;
   colorScheme: ColorScheme;
+  zIndex?: number;
 }
 
 export const ConnectorRenderer: React.FC<ConnectorRendererProps> = ({
   element,
   colorScheme,
+  zIndex,
 }) => {
   const { transform } = element;
   const width = emuToPx(transform.cx) || 1;
@@ -53,10 +55,12 @@ export const ConnectorRenderer: React.FC<ConnectorRendererProps> = ({
     height: `${height}px`,
     transform: transforms.length > 0 ? transforms.join(' ') : undefined,
     overflow: 'visible',
+    zIndex,
   };
 
   // Arrow marker IDs
   const markerId = `arrow_${element.id}`;
+  const isCurved = typeof element.geometry === 'string' && element.geometry.toLowerCase().includes('curved');
 
   return (
     <svg style={svgStyle} data-element-id={element.id}>
@@ -86,17 +90,29 @@ export const ConnectorRenderer: React.FC<ConnectorRendererProps> = ({
           </marker>
         )}
       </defs>
-      <line
-        x1={0}
-        y1={0}
-        x2={width}
-        y2={height}
-        stroke={lineColor}
-        strokeWidth={Math.max(lineWidth, 0.5)}
-        strokeDasharray={strokeDasharray}
-        markerEnd={element.endArrow?.type && element.endArrow.type !== 'none' ? `url(#${markerId}_end)` : undefined}
-        markerStart={element.startArrow?.type && element.startArrow.type !== 'none' ? `url(#${markerId}_start)` : undefined}
-      />
+      {isCurved ? (
+        <path
+          d={`M 0 0 C ${width * 0.5} 0, ${width * 0.5} ${height}, ${width} ${height}`}
+          fill="none"
+          stroke={lineColor}
+          strokeWidth={Math.max(lineWidth, 0.5)}
+          strokeDasharray={strokeDasharray}
+          markerEnd={element.endArrow?.type && element.endArrow.type !== 'none' ? `url(#${markerId}_end)` : undefined}
+          markerStart={element.startArrow?.type && element.startArrow.type !== 'none' ? `url(#${markerId}_start)` : undefined}
+        />
+      ) : (
+        <line
+          x1={0}
+          y1={0}
+          x2={width}
+          y2={height}
+          stroke={lineColor}
+          strokeWidth={Math.max(lineWidth, 0.5)}
+          strokeDasharray={strokeDasharray}
+          markerEnd={element.endArrow?.type && element.endArrow.type !== 'none' ? `url(#${markerId}_end)` : undefined}
+          markerStart={element.startArrow?.type && element.startArrow.type !== 'none' ? `url(#${markerId}_start)` : undefined}
+        />
+      )}
     </svg>
   );
 };

@@ -22,6 +22,8 @@ export function getGeometryStyles(
       return { borderRadius: `${Math.min(width, height) * 0.1667}px` };
 
     case 'ellipse':
+    case 'oval':
+    case 'circle':
       return { borderRadius: '50%' };
 
     case 'triangle':

@@ -219,6 +219,7 @@ export interface ImageElement extends BaseElement {
   imageData?: string;       // base64 data URL
   fill?: Fill;
   outline?: Outline;
+  geometry?: PresetGeometry;
   srcRect?: {
     t?: number; b?: number; l?: number; r?: number; // percentages in 1000ths
   };
@@ -237,6 +238,11 @@ export interface TableCell {
   rowSpan?: number;       // vertical merge
   hMerge?: boolean;       // is this merged into a left cell
   vMerge?: boolean;       // is this merged into a top cell
+  vert?: string;          // text rotation
+  marL?: number;          // margins in EMU
+  marR?: number;
+  marT?: number;
+  marB?: number;
 }
 
 export interface TableRow {

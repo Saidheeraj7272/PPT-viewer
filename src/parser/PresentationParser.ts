@@ -93,6 +93,110 @@ export async function parsePptx(
 
     const slide = parseSlide(slideXml, rId, i, slideRels);
 
+    // Deep merge Slide Layout
+    if (slide.layoutPath && slide.layoutRelId) {
+      const layoutXml = await zip.getFileAsText(slide.layoutPath);
+      if (layoutXml) {
+        const layoutRelsPath = slide.layoutPath.replace('ppt/slideLayouts/', 'ppt/slideLayouts/_rels/') + '.rels';
+        const layoutRels = await parseRelationships(zip, layoutRelsPath);
+        const layoutSlide = parseSlide(layoutXml, slide.layoutRelId, -1, layoutRels);
+        
+        resolveImageData(layoutSlide, layoutRels, slide.layoutPath, mediaFiles);
+
+        const layoutPlaceholders = new Map<string, any>();
+        layoutSlide.elements.forEach(el => {
+          if (el.type === 'shape' && (el.placeholderType || el.placeholderIdx != null)) {
+            const key = el.placeholderIdx != null ? `idx_${el.placeholderIdx}` : `type_${el.placeholderType}`;
+            layoutPlaceholders.set(key, el);
+          }
+        });
+
+        const overriddenLayoutKeys = new Set<string>();
+        slide.elements.forEach(el => {
+          if (el.type === 'shape' && (el.placeholderType || el.placeholderIdx != null)) {
+            const key = el.placeholderIdx != null ? `idx_${el.placeholderIdx}` : `type_${el.placeholderType}`;
+            const matchedLayoutEl = layoutPlaceholders.get(key);
+            
+            if (matchedLayoutEl) {
+              overriddenLayoutKeys.add(key);
+              
+              if (!el.transform) {
+                el.transform = { ...matchedLayoutEl.transform };
+              } else {
+                if (el.transform.x === 0 && el.transform.y === 0 && matchedLayoutEl.transform.x !== undefined) {
+                  el.transform.x = matchedLayoutEl.transform.x;
+                  el.transform.y = matchedLayoutEl.transform.y;
+                }
+                if (el.transform.cx === 0 && el.transform.cy === 0 && matchedLayoutEl.transform.cx !== undefined) {
+                  el.transform.cx = matchedLayoutEl.transform.cx;
+                  el.transform.cy = matchedLayoutEl.transform.cy;
+                }
+              }
+              if (!el.fill) el.fill = matchedLayoutEl.fill;
+              if (!el.outline) el.outline = matchedLayoutEl.outline;
+              if (!el.geometry && matchedLayoutEl.geometry) el.geometry = matchedLayoutEl.geometry;
+              // Inherit bodyProperties
+              if (el.textBody && matchedLayoutEl.textBody) {
+                // If the slide's textBody lacks a property, pull it from layout
+                if (!el.textBody.bodyProperties) {
+                  el.textBody.bodyProperties = { ...matchedLayoutEl.textBody.bodyProperties! };
+                } else if (matchedLayoutEl.textBody.bodyProperties) {
+                  const sbp = el.textBody.bodyProperties;
+                  const lbp = matchedLayoutEl.textBody.bodyProperties;
+                  if (!sbp.anchor && lbp.anchor) sbp.anchor = lbp.anchor;
+                  if (sbp.anchorCtr === undefined && lbp.anchorCtr !== undefined) sbp.anchorCtr = lbp.anchorCtr;
+                  if (!sbp.wrap && lbp.wrap) sbp.wrap = lbp.wrap;
+                }
+
+                // Inherit paragraph format from layout (usually layout defines 1 generic paragraph style for the shape)
+                const layoutParaProps = matchedLayoutEl.textBody.paragraphs[0]?.properties;
+                if (layoutParaProps) {
+                  el.textBody.paragraphs.forEach(p => {
+                    if (!p.properties) {
+                      p.properties = { ...layoutParaProps };
+                    } else {
+                      if (!p.properties.alignment && layoutParaProps.alignment) p.properties.alignment = layoutParaProps.alignment;
+                      if (!p.properties.bullet && layoutParaProps.bullet) p.properties.bullet = layoutParaProps.bullet;
+                      if (!p.properties.lineSpacing && layoutParaProps.lineSpacing) p.properties.lineSpacing = layoutParaProps.lineSpacing;
+                      if (!p.properties.spaceBefore && layoutParaProps.spaceBefore) p.properties.spaceBefore = layoutParaProps.spaceBefore;
+                      if (!p.properties.spaceAfter && layoutParaProps.spaceAfter) p.properties.spaceAfter = layoutParaProps.spaceAfter;
+                      if (p.properties.indent == null && layoutParaProps.indent != null) p.properties.indent = layoutParaProps.indent;
+                      if (p.properties.marginLeft == null && layoutParaProps.marginLeft != null) p.properties.marginLeft = layoutParaProps.marginLeft;
+                      
+                      if (!p.properties.defaultRunProps && layoutParaProps.defaultRunProps) {
+                        p.properties.defaultRunProps = layoutParaProps.defaultRunProps;
+                      } else if (p.properties.defaultRunProps && layoutParaProps.defaultRunProps) {
+                        const srp = p.properties.defaultRunProps;
+                        const lrp = layoutParaProps.defaultRunProps;
+                        if (!srp.fontSize && lrp.fontSize) srp.fontSize = lrp.fontSize;
+                        if (srp.bold === undefined && lrp.bold !== undefined) srp.bold = lrp.bold;
+                        if (srp.italic === undefined && lrp.italic !== undefined) srp.italic = lrp.italic;
+                        if (!srp.color && lrp.color) srp.color = lrp.color;
+                        if (!srp.fontFamily && lrp.fontFamily) srp.fontFamily = lrp.fontFamily;
+                      }
+                    }
+                  });
+                }
+              }
+            }
+          }
+        });
+        const backgroundElements = layoutSlide.elements.filter(el => {
+          if (el.type === 'shape' && (el.placeholderType || el.placeholderIdx != null)) {
+            const key = el.placeholderIdx != null ? `idx_${el.placeholderIdx}` : `type_${el.placeholderType}`;
+            return !overriddenLayoutKeys.has(key);
+          }
+          return true;
+        });
+
+        slide.elements = [...backgroundElements, ...slide.elements];
+
+        if (!slide.background && layoutSlide.background) {
+          slide.background = layoutSlide.background;
+        }
+      }
+    }
+
     // Resolve image data for each image element
     resolveImageData(slide, slideRels, slidePath, mediaFiles);
 

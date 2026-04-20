@@ -117,8 +117,10 @@ function parsePicture(pic: XmlNode, _rels: Map<string, Relationship>): ImageElem
   } : undefined;
 
   const outline = parseOutline(spPr);
+  const prstGeom = getElement(spPr, 'a:prstGeom') as XmlNode | null;
+  const geometry = prstGeom ? getAttr(prstGeom, 'prst') as PresetGeometry : undefined;
 
-  return { type: 'image', id, name, transform, imageRelId: embedId, outline, srcRect };
+  return { type: 'image', id, name, transform, imageRelId: embedId, outline, srcRect, geometry };
 }
 
 function parseGraphicFrame(gf: XmlNode, rels: Map<string, Relationship>): TableElement | null {
