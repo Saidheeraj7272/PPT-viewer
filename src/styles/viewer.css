@@ -1,0 +1,251 @@
+.pptx-viewer {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.4);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #f8fafc;
+}
+
+/* Loading State */
+.pptx-viewer--loading, .pptx-viewer--empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.pptx-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pptx-loader__spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  border-top-color: #3b82f6;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error State */
+.pptx-error {
+  text-align: center;
+  max-width: 400px;
+  padding: 2rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 12px;
+}
+
+.pptx-error__icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #ef4444;
+}
+
+.pptx-error__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #fca5a5;
+}
+
+.pptx-error__message {
+  color: #94a3b8;
+}
+
+/* Main Area */
+.pptx-viewer__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.pptx-viewer__slide-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 2rem;
+  position: relative;
+  /* Pattern background for canvas */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pptx-viewer__slide-wrapper {
+  position: relative;
+  /* Smooth scale transitions but not when keyboard sliding quickly */
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Slide Component styling */
+.pptx-slide {
+  pointer-events: none; /* Let clicks pass through unhandled elements */
+  user-select: none;
+}
+
+.pptx-slide * {
+  /* Some PPTX elements might want pointer events later */
+  pointer-events: auto;
+}
+
+/* Controls */
+.pptx-controls {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 100px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+}
+
+.pptx-controls__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pptx-controls__btn:disabled {
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.pptx-controls__btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pptx-controls__counter {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+
+.pptx-controls__current {
+  font-weight: 600;
+}
+
+.pptx-controls__sep {
+  color: #64748b;
+}
+
+.pptx-controls__total {
+  color: #94a3b8;
+}
+
+.pptx-controls__divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 0.25rem;
+}
+
+.pptx-controls__zoom {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  width: 40px;
+  text-align: center;
+}
+
+/* Sidebar */
+.pptx-thumbnails {
+  width: 200px;
+  background: rgba(15, 23, 42, 0.6);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.pptx-thumbnails__header {
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+
+.pptx-thumbnails__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pptx-thumbnails__list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pptx-thumbnails__list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.pptx-thumbnail {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0.6;
+}
+
+.pptx-thumbnail:hover {
+  opacity: 0.9;
+}
+
+.pptx-thumbnail--active {
+  opacity: 1;
+}
+
+.pptx-thumbnail__number {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.pptx-thumbnail__preview {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: #fff;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.pptx-thumbnail:hover .pptx-thumbnail__preview {
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.pptx-thumbnail--active .pptx-thumbnail__preview {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+}

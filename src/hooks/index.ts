@@ -1,0 +1,1 @@
+export { usePptxParser } from './usePptxParser';
